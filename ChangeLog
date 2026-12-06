@@ -1,3 +1,12 @@
+2026.12.06, v1.8.1
+
+feature:
+- 1ea4e2b putnik: eslint-plugin-putout v32.0.0
+- fae4ae3 putnik: sql-parser-cst v0.46.1
+- 78ecb71 putnik: @electric-sql/pglite v0.6.1
+- 40708f0 putnik: yargs-parser
+- 24538f2 putnik: ningen v1.0.16
+
 2026.11.18, v1.8.0
 
 fix:
