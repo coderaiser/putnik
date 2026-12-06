@@ -16,15 +16,30 @@ import {
     runFind,
     runTransform,
     runPrint,
-    main,
+    main as runMain,
 } from '../bin/putnik.js';
 import {loadSqlPlugin, parse} from '../lib/putnik.js';
 
 const pluginConstToLet = loadSqlPlugin(new URL('../lib/sql-plugin/fixture/const-to-let.sql', import.meta.url).pathname);
 
+const noop = () => {};
+
 const PLUGINS = [
     ['const-to-let', pluginConstToLet],
 ];
+
+const main = async (...args) => {
+    const {log} = console;
+    
+    console.log = noop;
+    
+    const [error] = await tryToCatch(runMain, ...args);
+    
+    console.log = log;
+    
+    if (error)
+        throw error;
+};
 
 const createDir = async () => mkdtemp(join(tmpdir(), 'putnik-cli-'));
 
@@ -865,7 +880,7 @@ test('putnik: cli: run: default rules: let to const and const to let', async (t)
     const dir = await createDir();
     const name = join(dir, 'a.js');
     
-    await writeFile(name, 'let a = 1;\nconst b = 1;\n\nb = 2;\nconsole.log(a, b);\n');
+    await writeFile(name, 'let a = 1;\nconst b = 1;\n\nb = 2;\nglobalThis.value = [a, b];\n');
     
     await run({
         fix: true,
@@ -879,7 +894,7 @@ test('putnik: cli: run: default rules: let to const and const to let', async (t)
         force: true,
     });
     
-    const expected = 'const a = 1;\nlet b = 1;\n\nb = 2;\n';
+    const expected = 'const a = 1;\nlet b = 1;\n\nb = 2;\nglobalThis.value = [a, b];\n';
     
     t.equal(result, expected);
     t.end();

@@ -3,6 +3,7 @@ import {run, cutEnv} from 'madrun';
 const env = {
     SUPERTAPE_PROGRESS_BAR_MIN: 10,
     TIMEOUT: 60_000,
+    NODE_OPTIONS: '--disable-warning=ExperimentalWarning',
 };
 
 export default {
