@@ -67,7 +67,8 @@
     "postgres": "^4.1.1",
     "putout": "^42.10.0",
     "sql-parser-cst": "^0.44.1",
-    "try-to-catch": "^4.1.0"
+    "try-to-catch": "^4.1.0",
+    "yargs-parser": "^22.0.0"
   },
   "devDependencies": {
     "@putout/eslint-flat": "^4.1.2",

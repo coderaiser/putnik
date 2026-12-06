@@ -9,6 +9,7 @@ import {
 import process from 'node:process';
 import {pathToFileURL} from 'node:url';
 import globFS from 'fast-glob';
+import yargsParser from 'yargs-parser';
 import dump from '@putout/formatter-dump';
 import {
     createDb,
@@ -28,8 +29,6 @@ import {
 } from '../lib/sync.js';
 import {getDatabase, readConfig} from '../lib/config.js';
 
-const isNotPositional = (a) => !a.startsWith('--');
-const isPrefixStart = (prefix) => (a) => a.startsWith(prefix);
 const isNeedsScope = ([, plugin]) => plugin.needsScope;
 const isString = (a) => typeof a === 'string';
 
@@ -236,15 +235,14 @@ export const runPrint = async ({database, fs = realFS}) => {
     };
 };
 
-const getFlag = (argv, name) => {
-    const prefix = `--${name}=`;
-    const flag = argv.find(isPrefixStart(prefix));
-    
-    if (!flag)
-        return '';
-    
-    return flag.slice(prefix.length);
-};
+const parseArgs = (argv) => yargsParser(argv, {
+    boolean: ['fix'],
+    string: ['file', 'url'],
+    configuration: {
+        'parse-numbers': false,
+        'parse-positional-numbers': false,
+    },
+});
 
 const COMMANDS = new Set([
     'parse',
@@ -253,20 +251,18 @@ const COMMANDS = new Set([
     'print',
 ]);
 
-const getPositional = (argv) => argv.filter(isNotPositional);
-
 const USAGE = `Usage: putnik [--fix] <pattern>
        putnik parse [<pattern>] [--file=<path> | --url=<postgres url>]
        putnik find | transform | print [--file=<path> | --url=<postgres url>]`;
 
-const runCommand = async (command, argv, config) => {
+const runCommand = async (command, args, config) => {
     const database = getDatabase({
-        file: getFlag(argv, 'file'),
-        url: getFlag(argv, 'url'),
+        file: args.file || '',
+        url: args.url || '',
     }, config);
     
     if (command === 'parse') {
-        const [, pattern] = getPositional(argv);
+        const [, pattern] = args._;
         const {filesCount} = await runParse({
             database,
             pattern: pattern || config.include && config.include[0] || DEFAULT_PATTERN,
@@ -302,12 +298,13 @@ const runCommand = async (command, argv, config) => {
 };
 
 export const main = async (argv = process.argv.slice(2), cwd = process.cwd()) => {
-    const [first] = getPositional(argv);
+    const args = parseArgs(argv);
+    const [first] = args._;
     
     if (COMMANDS.has(first)) {
         const config = await readConfig(realFS, cwd);
         
-        process.exitCode = await runCommand(first, argv, config);
+        process.exitCode = await runCommand(first, args, config);
         
         return;
     }
@@ -319,7 +316,7 @@ export const main = async (argv = process.argv.slice(2), cwd = process.cwd()) =>
         return;
     }
     
-    const fix = argv.includes('--fix');
+    const {fix} = args;
     
     const {places, output} = await run({
         fix,

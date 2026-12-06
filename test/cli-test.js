@@ -786,6 +786,48 @@ test('putnik: cli: main: parse, find, transform, print with --file', async (t) =
     t.end();
 });
 
+test('putnik: cli: main: --file with a space before the path', async (t) => {
+    const {
+        dir,
+        database,
+        pattern,
+        remove,
+    } = await createProject({
+        'a.js': 'debugger;\nfoo();\n',
+    });
+    
+    await main(['parse', pattern, '--file', database]);
+    await main(['transform', '--file', database]);
+    await main(['print', '--file', database]);
+    
+    const result = await readFile(join(dir, 'a.js'), 'utf8');
+    
+    await remove();
+    
+    t.equal(result, 'foo();\n');
+    t.end();
+});
+
+test('putnik: cli: main: --fix after the pattern', async (t) => {
+    const dir = await createDir();
+    const name = join(dir, 'a.js');
+    
+    await writeFile(name, 'debugger;\nfoo();\n');
+    
+    process.exitCode = 0;
+    
+    await main([join(dir, '*.js'), '--fix']);
+    const result = await readFile(name, 'utf8');
+    
+    await rm(dir, {
+        recursive: true,
+        force: true,
+    });
+    
+    t.equal(result, 'foo();\n');
+    t.end();
+});
+
 test('putnik: cli: main: parse reads .putnik.toml', async (t) => {
     const {
         dir,
