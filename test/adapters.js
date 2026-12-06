@@ -10,6 +10,7 @@ import {
 } from '../lib/putnik.js';
 import {startPostgres} from './lib/start-postgres.js';
 
+const extractFile = ({file}) => file;
 const removeDebugger = loadSqlPlugin(new URL('../lib/plugins/remove-debugger.sql', import.meta.url).pathname);
 const removeUnusedExports = loadSqlPlugin(new URL('../lib/plugins/remove-unused-exports.sql', import.meta.url).pathname);
 
@@ -93,7 +94,7 @@ const checkFind = async (start) => {
     await db.end();
     await stop();
     
-    return places.map(({file}) => file);
+    return places.map(extractFile);
 };
 
 const checkEntries = async (start) => {

@@ -5,10 +5,12 @@ import {
     print,
 } from '../lib/putnik.js';
 
+const isNeedsScope = ([, plugin]) => plugin.needsScope;
+
 const createLint = ({extension, ...options}) => async (rawSource, {fix}) => {
     const name = `fixture.${extension}`;
     const db = await parse(name, rawSource, {
-        bindings: options.plugins.some(([, plugin]) => plugin.needsScope),
+        bindings: options.plugins.some(isNeedsScope),
     });
     
     const places = await transform(name, db, {

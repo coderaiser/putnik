@@ -28,6 +28,9 @@ import {
 } from '../lib/sync.js';
 import {getDatabase, readConfig} from '../lib/config.js';
 
+const isNotPositional = (a) => !a.startsWith('--');
+const isPrefixStart = (prefix) => (a) => a.startsWith(prefix);
+const isNeedsScope = ([, plugin]) => plugin.needsScope;
 const isString = (a) => typeof a === 'string';
 
 const DEFAULT_PATTERN = '**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json}';
@@ -55,7 +58,7 @@ const realFS = {
     writeFile: (name, contents) => writeFileFs(name, contents),
 };
 
-const needsScope = (plugins) => plugins.some(([, plugin]) => plugin.needsScope);
+const needsScope = (plugins) => plugins.some(isNeedsScope);
 
 const readFiles = async ({fs, glob, pattern, ignore}) => {
     const names = await glob(pattern, {
@@ -235,7 +238,7 @@ export const runPrint = async ({database, fs = realFS}) => {
 
 const getFlag = (argv, name) => {
     const prefix = `--${name}=`;
-    const flag = argv.find((a) => a.startsWith(prefix));
+    const flag = argv.find(isPrefixStart(prefix));
     
     if (!flag)
         return '';
@@ -250,7 +253,7 @@ const COMMANDS = new Set([
     'print',
 ]);
 
-const getPositional = (argv) => argv.filter((a) => !a.startsWith('--'));
+const getPositional = (argv) => argv.filter(isNotPositional);
 
 const USAGE = `Usage: putnik [--fix] <pattern>
        putnik parse [<pattern>] [--file=<path> | --url=<postgres url>]
