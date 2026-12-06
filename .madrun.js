@@ -8,9 +8,11 @@ const env = {
 
 export default {
     'lint': () => 'redlint fix && putout .',
+    'lint:ai': () => 'ningen client common server bin test',
     'fresh:lint': () => run('lint', '--fresh'),
     'lint:fresh': () => run('lint', '--fresh'),
     'fix:lint': () => run('lint', '--fix'),
+    'fix:lint:ai': () => run('lint:ai', '--fix'),
     'test': () => [env, `tape 'lib/**/*.spec.js' 'lib/**/test/*.js' 'plugins/**/*/test/*.js' 'plugins/**/*.spec.js'`],
     'test:e2e': () => [env, `tape 'test/*.js'`],
     'watch:test': async () => [env, await run('watcher', `"${await cutEnv('test')}"`)],

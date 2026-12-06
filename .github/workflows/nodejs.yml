@@ -18,12 +18,19 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
+      - name: Cache Lint AI Models
+        uses: actions/cache@v6
+        with:
+          path: ~/.node-llama-cpp/models
+          key: lint-ai
       - name: Install Redrun
         run: bun i redrun madrun -g --no-save
       - name: Install
         run: bun i --no-save
       - name: Init Madrun
         run: madrun --init
+      - name: Lint AI
+        run: redrun fix:lint:ai
       - name: Lint
         run: redrun fix:lint
       - name: Commit fixes
