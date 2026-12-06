@@ -15,7 +15,6 @@
 
 > **Putnik** (*Chroatian*) - passenger
 
-
 The key idea: **SQL indexes beat Babel traverse at scale**. A plugin that finds `DebuggerStatement` nodes queries one table with one index hit instead of visiting every node in the file.
 
 ## Install
