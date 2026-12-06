@@ -796,7 +796,12 @@ test('putnik: cli: main: --file with a space before the path', async (t) => {
         'a.js': 'debugger;\nfoo();\n',
     });
     
-    await main(['parse', pattern, '--file', database]);
+    await main([
+        'parse',
+        pattern,
+        '--file',
+        database,
+    ]);
     await main(['transform', '--file', database]);
     await main(['print', '--file', database]);
     
@@ -816,7 +821,10 @@ test('putnik: cli: main: --fix after the pattern', async (t) => {
     
     process.exitCode = 0;
     
-    await main([join(dir, '*.js'), '--fix']);
+    await main([
+        join(dir, '*.js'),
+        '--fix',
+    ]);
     const result = await readFile(name, 'utf8');
     
     await rm(dir, {
