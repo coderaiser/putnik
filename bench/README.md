@@ -29,5 +29,8 @@ Medians, ms, Node 22 on x64 Linux, real files from `node_modules` (250 files, 10
 
 - `node bench/leak-repro.js` shows memory stays flat across `putnik()` calls. With `libsql` it grew ~1.8 MB per call:
   `libsql` keeps the whole in-memory database after `close()` once any statement was prepared. `node:sqlite` does not.
-- Not preserved by the DB roundtrip yet: directives (`'use strict'`), parentheses (`a - (b + 1)`), optional chaining (`?.`),
-  string escapes and regexp flags.
+- The DB roundtrip keeps the meaning of the code: directives (`'use strict'`), parentheses (`a - (b + 1)`, stored in `Extra`),
+  optional chaining (`?.`), string escapes and regexp flags survive. Checked on 400 real `.js` files from `node_modules`:
+  the AST (without locations and comments) is the same for 399 of them.
+- The printer normalizes formatting: blank lines, line breaks in objects and destructuring, quotes (`"` to `'`),
+  and a trailing comment moves to the next line.
